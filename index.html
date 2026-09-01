@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Should I Evolve? — Pokémon evolution advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="title-block">
+      <button id="homeBtn" class="home-btn is-hidden" type="button" aria-label="Back to start">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        Home
+      </button>
+      <h1>Should I evolve this Pokémon?</h1>
+      <p class="tagline">Type a name. The advisor compares stats across the evolution and gives you a recommendation with its reasoning.</p>
+    </div>
+    <div class="search-block">
+      <input type="text" id="search" placeholder="Search a Pokémon, e.g. Bulbasaur" autocomplete="off" spellcheck="false" aria-label="Search for a Pokémon">
+      <ul id="suggestions" class="suggestions" role="listbox"></ul>
+    </div>
+  </header>
+
+  <main id="result" class="result" aria-live="polite">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-mark">?</div>
+      <p>Search for a Pokémon above to see whether evolving is worth it.</p>
+      <div class="quick-picks" id="quickPicks"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span id="dataNote"></span>
+    <span>Decision is rule-based and explainable — no black box. Data: local CSV (Gens 1–6).</span>
+  </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
