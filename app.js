@@ -260,20 +260,49 @@ function renderResult(mon, res){
 
   return `
     ${verdictBar(res.verdict, verdictSentence(mon, res))}
-    <p class="branch-note"><strong style="color:var(--ink);text-transform:capitalize">${cap(mon.name)}</strong> has ${res.targets.length} possible evolutions. They're ranked below by stat-total gain — the choice depends on which stats and typing you want.</p>
+    <p class="branch-note"><strong style="color:var(--ink);text-transform:capitalize">${cap(mon.name)}</strong> has ${res.targets.length} possible evolutions. ${
+      topOptions(res).length === res.targets.length
+        ? (res.targets.length === 2 ? "Both gain" : "They all gain") + " the same stat total, so the order below is not a ranking — the choice depends on which stats and typing you want."
+        : "They're ranked below by stat-total gain — the choice depends on which stats and typing you want."}</p>
     <div class="branch-targets">${targetCards}</div>
   `;
 }
 
+/* All options that share the highest stat-total gain (more than one = a tie). */
+function topOptions(res){
+  const max = Math.max(...res.targets.map(t => t.bstGain));
+  return res.targets.filter(t => t.bstGain === max);
+}
+
+/* "Vaporeon (HP +75)": the stat each option improves most, to tell tied options apart. */
+function optionWithFocus(t){
+  const [k, label] = STAT_KEYS.reduce((a, b) => t.deltas[b[0]] > t.deltas[a[0]] ? b : a);
+  const d = t.deltas[k];
+  return `<strong>${cap(t.target.name)}</strong> (${label} ${d > 0 ? "+" : ""}${d})`;
+}
+
+function listWords(items){
+  return items.length <= 1 ? items.join("")
+    : items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
+}
+
 function verdictSentence(mon, res){
-  const best = res.targets.reduce((a,b)=>b.bstGain>a.bstGain?b:a);
+  const tops = topOptions(res);
+  const best = tops[0];
   const name = cap(best.target.name);
+  const tied = tops.length > 1;
+  const everyOption = tops.length === res.targets.length;
+  const tieText = tied
+    ? `${everyOption ? (tops.length === 2 ? "Both options" : `All ${tops.length} options`) : listWords(tops.map(t => `<strong>${cap(t.target.name)}</strong>`))} tie on stat total, so there is no single strongest choice. Pick by the stat you need most: ${listWords(tops.map(optionWithFocus))}.`
+    : "";
   if (res.verdict === "yes"){
+    if (tied) return `<strong>Yes</strong> — evolving is a net upgrade (+${best.bstGain} stat total). ${tieText}`;
     return res.branching
       ? `<strong>Yes</strong> — evolving is a net upgrade. The strongest option by stat total is <strong>${name}</strong> (+${best.bstGain}).`
       : `<strong>Yes</strong> — evolving into <strong>${name}</strong> raises its stat total by +${best.bstGain}.`;
   }
   if (res.verdict === "consider"){
+    if (tied) return `<strong>Your call</strong> — the stat total doesn't rise. ${tieText}`;
     return `<strong>Your call</strong> — the stat total doesn't rise, so evolve only if you want the new typing or stat spread of <strong>${name}</strong>.`;
   }
   return `<strong>Maybe hold off</strong> — evolving into <strong>${name}</strong> lowers the stat total. Check its moves and typing before deciding.`;
